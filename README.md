@@ -1,12 +1,16 @@
 # Python Backtesting Framework
 
-[![Tests](https://github.com/yourusername/python-backtesting-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/yourusername/python-backtesting-framework/actions/workflows/tests.yml)
+[![Tests](https://github.com/Aaron24-gif/python-backtesting-framework/actions/workflows/tests.yml/badge.svg)](https://github.com/Aaron24-gif/python-backtesting-framework/actions/workflows/tests.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 A modular Python backtesting framework for systematic trading research featuring event-driven execution, risk analytics, performance reporting, and prop firm simulation.
 
 ![Equity Curve and Drawdown](docs/equity_curve.png)
+
+*Output of the included MA Crossover demo strategy on the synthetic dataset shipped in this repo
+(`config.yaml` defaults) — a crossover strategy has no real edge on a pure random walk, so it loses
+money net of costs. That's expected and intentional: it's a pipeline demo, not a live strategy.*
 
 ## Features
 
@@ -28,7 +32,7 @@ A modular Python backtesting framework for systematic trading research featuring
 | Visualization | matplotlib |
 | Statistics | SciPy (bootstrap CIs) |
 | Configuration | PyYAML |
-| Testing | pytest (28 tests) |
+| Testing | pytest (20 tests) |
 
 ## Project Structure
 
@@ -66,7 +70,7 @@ python-backtesting-framework/
 ## Quick Start
 
 ```bash
-git clone https://github.com/yourusername/python-backtesting-framework.git
+git clone https://github.com/Aaron24-gif/python-backtesting-framework.git
 cd python-backtesting-framework
 pip install -r requirements.txt
 python run_backtest.py --config config.yaml
