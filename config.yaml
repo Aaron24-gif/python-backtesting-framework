@@ -1,0 +1,68 @@
+# Python Backtesting Framework — Example Configuration
+# Uses a Moving Average Crossover strategy on synthetic NQ futures data.
+
+strategy_module: strategies.ma_crossover
+strategy_class: MACrossoverStrategy
+
+instrument:
+  symbol: NQ
+  tick_size: 0.25
+  tick_value_usd: 5.00
+
+data:
+  primary_csv: data/synthetic_nq_1min.csv
+  timezone_source: America/New_York
+  timezone_target: America/New_York
+  csv_columns:
+    timestamp: timestamp
+    open: open
+    high: high
+    low: low
+    close: close
+    volume: volume
+
+dates:
+  start: "2025-01-01"
+  end: "2025-06-30"
+  oos_start: "2025-04-01"
+
+sessions:
+  am_start: "09:30"
+  am_end: "11:00"
+  pm_start: "14:00"
+  pm_end: "15:00"
+
+calendars:
+  holidays_csv: null
+
+costs:
+  commission_per_roundturn_usd: 5.00
+  entry_slip_atr_factor: 0.05
+  entry_slip_min_ticks: 1
+  stop_slip_atr_factor: 0.05
+  stop_slip_min_ticks: 1
+  exit_slip_atr_factor: 0.05
+  exit_slip_min_ticks: 1
+
+strategy:
+  atr_period: 14
+  fast_period: 10
+  slow_period: 30
+  ma_type: sma
+  atr_stop_multiplier: 2.0
+  atr_tp_multiplier: 3.0
+  tick_size: 0.25
+  max_hold_bars: 0
+  stop_tiers: null
+
+intrabar:
+  method: pessimistic
+
+position:
+  contracts: 1
+  starting_equity_usd: 50000
+
+reporting:
+  output_dir: reports
+  bootstrap_iterations: 10000
+  bootstrap_seed: 42

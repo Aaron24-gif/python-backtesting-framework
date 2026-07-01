@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Data (keep synthetic sample, ignore real market data)
+data/*.zip
+data/*.txt
+# Real market data should never be committed — only synthetic sample is tracked
+# data/synthetic_nq_1min.csv is tracked intentionally for clone-and-run
+
+# Reports (generated output)
+reports/
+
+# Test cache
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+*.key
+*.pem
