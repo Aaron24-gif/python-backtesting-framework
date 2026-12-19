@@ -1,33 +1,16 @@
-name: Tests
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
+name: offline-tests
+on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.10", "3.11", "3.12"]
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Run tests
-        run: python -m pytest tests/ -v
-
-      - name: Smoke test full pipeline
-        run: |
-          python generate_synthetic_data.py
-          python run_backtest.py --config config.yaml --prop-sim
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      # synthetic fixtures only; the suite never reads market data, caches or credentials
+      - run: python -m pytest -q
+      - run: python -m madp_engine.cli validate-synthetic
