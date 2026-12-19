@@ -1,0 +1,24 @@
+{
+  "title": "MADP-A01 historical decision row",
+  "type": "object",
+  "required": ["variant_id", "parent_id", "family", "source", "original_decision", "decisive_gate",
+               "defects_on_path", "replayed", "original_rejection", "cause", "next_action", "evidence"],
+  "properties": {
+    "variant_id": {"type": "string"},
+    "parent_id": {"type": "string"},
+    "family": {"type": "string"},
+    "source": {"type": "string"},
+    "original_decision": {"type": "string"},
+    "decisive_gate": {"type": "string"},
+    "other_sufficient_failures": {"type": "string"},
+    "defects_on_path": {"type": "string"},
+    "replayed": {"type": "string", "enum": ["yes", "no", "reserved", "blocked", "not_needed"]},
+    "original_rejection": {"type": "string", "enum": ["Stands", "reversed at named gate", "all tested gates now pass",
+                            "indeterminate", "original pass weakened", "not a rejection"]},
+    "cause": {"type": "string", "enum": ["Hypothesis", "implementation", "power", "data", "representation",
+               "multiple causes", "n/a"]},
+    "next_action": {"type": "string", "enum": ["Close", "repair and replay", "measure execution",
+                     "independent replication", "await data"]},
+    "evidence": {"type": "string"}
+  }
+}

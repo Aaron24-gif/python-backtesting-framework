@@ -1,0 +1,12 @@
+{
+  "title": "madp_engine trade ledger row",
+  "type": "object",
+  "required": ["event_id", "side", "status", "fill_t", "fill_px", "exit_t", "exit_px", "reason", "risk",
+               "R_exec_gross", "flags"],
+  "properties": {
+    "event_id": {"type": "string"}, "side": {"type": "integer"}, "status": {"type": "string"},
+    "fill_t": {"type": "integer"}, "fill_px": {"type": "number"}, "exit_t": {"type": "integer"},
+    "exit_px": {"type": "number"}, "reason": {"type": "string"}, "risk": {"type": "number"},
+    "R_exec_gross": {"type": "number"}, "R_alt": {"type": "number"}, "flags": {"type": "string"}
+  }
+}

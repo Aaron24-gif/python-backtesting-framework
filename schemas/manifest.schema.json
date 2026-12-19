@@ -1,0 +1,13 @@
+{
+  "title": "madp_engine data manifest",
+  "type": "object",
+  "required": ["feed", "account_type", "symbol", "quote_side", "digits", "tz", "cutoff_epoch", "source_sha256",
+               "transform", "zero_spread"],
+  "properties": {
+    "feed": {"type": "string"}, "account_type": {"type": "string"}, "symbol": {"type": "string"},
+    "quote_side": {"type": "string", "enum": ["bid", "mid"]}, "digits": {"type": "integer"},
+    "tz": {"type": "string", "enum": ["UTC", "America/New_York-wall"]}, "cutoff_epoch": {"type": "integer"},
+    "source_sha256": {"type": "array"}, "transform": {"type": "string"},
+    "zero_spread": {"type": "string", "enum": ["unknown", "genuine"]}, "blocked": {"type": "array"}
+  }
+}
