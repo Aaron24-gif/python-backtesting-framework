@@ -1,6 +1,6 @@
 """Clock conversion with an explicit transform version (contract 1).
 
-Verified convention for the Telegram (TG) Exness M1 exports: New York wall time equals
+Verified convention for the Telegram (TG) broker M1 exports: New York wall time equals
 server wall time minus seven hours, all year (the server follows US DST). Trial10 MT5
 data is already UTC. The older "devstore" builder used an EU EET/EEST rule, which is 60
 minutes late in the US/EU DST-mismatch weeks. That rule lives in `legacy/` for forensic
