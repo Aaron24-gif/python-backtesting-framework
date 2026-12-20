@@ -22,3 +22,17 @@ Each contract is enforced in code and pinned by synthetic tests. "Forensic" conv
 | Unknown spread | 0 or full-sample median | unknown; causal fill with max age, else excluded and counted |
 | Geometry null | `np.tile` weights | `np.repeat` weights, scalar parity |
 | Devstore clock | EU EET/EEST rule | server − 7 h (US DST) |
+
+## Wave 2 additions (v0.2)
+
+* **Clock repair.** `clock.eu_rule_utc_to_true_utc` repairs stamps that a legacy builder produced by reading TG
+  server wall time as Europe/Athens. It rebuilds the server wall clock and applies the verified NY + 7 h rule. The
+  result differs from its input by exactly 0 or 3600 s, and the 3600 s rows are exactly the US/EU DST-mismatch
+  instants (tested). It must never be applied to stamps from any other source.
+* **Fill-bar legacy convention L9.** Some historical limit-entry scripts scanned the fill minute stop-first and
+  credited a target touched in it. `legacy=("L9_fill_bar_stop_then_target",)` reproduces that for forensics. The
+  default stays adverse: a stop touched in the fill bar is taken; a target touched in it is not credited and is
+  reported as the alternative.
+* **One-way ledger bound.** `bounds.ledger_bound(R, affected, favourable)` bounds a decision that cannot be replayed:
+  affected trades are set to the best (or worst) observed outcome, and k = n_affected trades are added (or the k best
+  unaffected trades removed). It is valid only for capped outcomes and does not cover sizing or portfolio gates.

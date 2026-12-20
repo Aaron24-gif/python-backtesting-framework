@@ -127,6 +127,8 @@ LEGACY = {
     "L4_skip_fill_bar": "resting fills skip the fill bar entirely (framework.py:206-209)",
     "L5_gap_at_level": "stop exits at the level even when the open gaps through (gauntlet/core.py:124-136)",
     "L8_target_gap_at_open": "target exits at an open beyond the target (no limit cap)",
+    "L9_fill_bar_stop_then_target": "resting fills scan the fill bar stop-first and CREDIT a fill-bar target "
+                                    "(standalone runners, e.g. limit-entry scripts that loop from the fill minute)",
 }
 
 
@@ -224,6 +226,13 @@ def simulate(b: Bars, o: Order, legacy: tuple = ()) -> Result:
         tgt_hit = o.target is not None and ((fav_ext >= o.target) if side > 0 else (fav_ext <= o.target))
 
         if j == f and intrabar and "L4_skip_fill_bar" in legacy:
+            continue
+        if j == f and intrabar and "L9_fill_bar_stop_then_target" in legacy:
+            if stop_hit:
+                return close(j, o.stop, "SL")
+            if tgt_hit:
+                r.flags.append("fill_bar_target_credited_legacy")
+                return close(j, o.target, "TP", slip=False)
             continue
         if j == f and intrabar:
             # fill happened somewhere inside this bar: no ordering information

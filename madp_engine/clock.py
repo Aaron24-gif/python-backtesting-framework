@@ -32,6 +32,17 @@ def tg_server_to_utc(server_wall_epoch: np.ndarray) -> np.ndarray:
     return utc
 
 
+def eu_rule_utc_to_true_utc(eu_rule_utc_epoch: np.ndarray) -> np.ndarray:
+    """Repair stamps produced by the legacy EU-rule builder (contract 1, wave 2).
+
+    The builder read TG server wall time as Europe/Athens and stored the resulting UTC. Rebuild the server wall clock
+    (UTC + Athens offset at that instant), then apply the verified NY + 7 h rule. Never apply to stamps that were not
+    produced by that builder; the result differs from the input by 0 or exactly 3600 s.
+    """
+    u = np.asarray(eu_rule_utc_epoch, dtype=np.int64)
+    return tg_server_to_utc(u + utc_offset(u, ZoneInfo("Europe/Athens")))
+
+
 def utc_to_ny_wall(utc_epoch: np.ndarray) -> np.ndarray:
     """True UTC epoch seconds -> NY wall clock expressed as naive epoch seconds."""
     u = np.asarray(utc_epoch, dtype=np.int64)

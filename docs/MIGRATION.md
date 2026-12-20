@@ -23,6 +23,10 @@ behaviour is kept only as a forensic toggle.
 | `sleeve4/entropy.py::shannon_entropy` | equal-frequency Shannon | `entropy.shannon_fixed_edges` (edges fixed outside the window); `perm_entropy` reports ties | `legacy.conventions.L6_shannon_equalfreq` |
 | `tbd_audit_v1/xexec.py::stop_fill`, `exits_after` | delay-honouring stop fill, conservative entry minute | `orders.simulate` (same conventions, plus target cap) | — |
 | study-specific `freeze.py` / `FREEZE.json` | file hashes before scoring | replay `FREEZE_<family>.json` written by the run harness (never overwritten) | — |
+| stores built with the EU rule (stamps already converted to UTC) | EU-rule UTC kept in the store | `clock.eu_rule_utc_to_true_utc` (rebuild server wall, then NY + 7 h; shift is 0 or 3600 s) | — |
+| standalone scripts that localise server time as `Europe/Athens` | session windows on the EU clock | load server stamps, then `clock.tg_server_to_utc` | `legacy.conventions.L2_eu_rule_server_to_utc` |
+| standalone limit-entry loops that scan from the fill minute, stop first | fill-minute target credited | `orders.simulate` (fill bar adverse, target not credited; alternative flagged) | `legacy=("L9_fill_bar_stop_then_target",)` |
+| decisions that cannot be replayed (no runnable code or no eligible input) | — | `bounds.ledger_bound` on the published ledger, for capped outcomes only | — |
 
 Strategy definitions (signals, windows, parameters) stay in each study. The successor only owns engine
 conventions: clock, availability, fills, costs, inference and book accounting.
