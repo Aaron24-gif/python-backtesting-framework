@@ -17,10 +17,15 @@ a cost input that is unknown at the trade's time leaves the trade's net unknown.
 """
 from __future__ import annotations
 
+from datetime import timedelta
+
 from dataclasses import dataclass
 
 import numpy as np
+
 import pandas as pd
+
+from .tz import naive
 
 from .orders import Result
 
@@ -61,19 +66,18 @@ def count_rollovers(entry_ny_wall: int, exit_ny_wall: int, cm: CostModel) -> tup
     """(nights crossed, financing units incl. triple roll) between two NY wall epochs."""
     if exit_ny_wall <= entry_ny_wall:
         return 0, 0
-    a = pd.Timestamp(entry_ny_wall, unit="s")
-    e = pd.Timestamp(exit_ny_wall, unit="s")
-    roll = pd.Timedelta(hours=cm.rollover_hm[0], minutes=cm.rollover_hm[1])
-    first = a.normalize() + roll
+    a, e = naive(entry_ny_wall), naive(exit_ny_wall)
+    roll = timedelta(hours=cm.rollover_hm[0], minutes=cm.rollover_hm[1])
+    first = a.replace(hour=0, minute=0, second=0, microsecond=0) + roll
     if first <= a:
-        first += pd.Timedelta(days=1)
+        first += timedelta(days=1)
     nights = units = 0
     d = first
     while d <= e:
         if d.weekday() < 5:            # no rollover Saturday/Sunday
             nights += 1
             units += 3 if d.weekday() == cm.triple_weekday else 1
-        d += pd.Timedelta(days=1)
+        d += timedelta(days=1)
     return nights, units
 
 

@@ -1,6 +1,10 @@
+from datetime import datetime
+
 import numpy as np
 import pandas as pd
 import pytest
+
+from madp_engine.tz import epoch_of, naive
 
 from legacy.conventions import L1_group_sums_tile, L6_shannon_equalfreq, L7_fill_spread_fullsample
 from madp_engine.economics import CostModel, breakeven_slip, causal_spread_fill, count_rollovers, ledger
@@ -15,7 +19,7 @@ from .helpers import mk
 
 
 def ep(s):
-    return int(pd.Timestamp(s).value // 10**9)
+    return epoch_of(datetime.fromisoformat(s))
 
 
 # ------------------------------------------------------------------ economics

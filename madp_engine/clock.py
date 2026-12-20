@@ -14,9 +14,9 @@ from __future__ import annotations
 from zoneinfo import ZoneInfo
 
 import numpy as np
-import pandas as pd
 
 from .bars import Bars, DataError
+from .tz import is_dst, utc_offset, wall_to_utc
 
 NY = ZoneInfo("America/New_York")
 TG_SERVER_MINUS_NY = 7 * 3600
@@ -25,18 +25,17 @@ TRANSFORM_TG = "tg_server_minus7h_to_utc/v1"
 
 def tg_server_to_utc(server_wall_epoch: np.ndarray) -> np.ndarray:
     """Server wall clock (naive epoch seconds) -> true UTC epoch seconds."""
-    ny_wall = pd.to_datetime(np.asarray(server_wall_epoch, dtype=np.int64) - TG_SERVER_MINUS_NY, unit="s")
-    loc = ny_wall.tz_localize(NY, ambiguous="NaT", nonexistent="NaT")
-    if loc.isna().any():
-        bad = int(loc.isna().sum())
-        raise DataError(f"{bad} stamps fall in a NY DST gap/overlap; cannot convert unambiguously")
-    return (loc.tz_convert("UTC").asi8 // 10**9).astype(np.int64)
+    ny_wall = np.asarray(server_wall_epoch, dtype=np.int64) - TG_SERVER_MINUS_NY
+    utc, bad, _, _ = wall_to_utc(ny_wall, NY)
+    if bad.any():
+        raise DataError(f"{int(bad.sum())} stamps fall in a NY DST gap/overlap; cannot convert unambiguously")
+    return utc
 
 
 def utc_to_ny_wall(utc_epoch: np.ndarray) -> np.ndarray:
     """True UTC epoch seconds -> NY wall clock expressed as naive epoch seconds."""
-    idx = pd.to_datetime(np.asarray(utc_epoch, dtype=np.int64), unit="s", utc=True).tz_convert(NY)
-    return (idx.tz_localize(None).asi8 // 10**9).astype(np.int64)
+    u = np.asarray(utc_epoch, dtype=np.int64)
+    return u + utc_offset(u, NY)
 
 
 def apply_tg_clock(b: Bars) -> Bars:
@@ -68,7 +67,5 @@ def in_window(ny_wall_epoch: np.ndarray, start_hm: tuple[int, int], end_hm: tupl
 
 def mismatch_week(utc_epoch: np.ndarray) -> np.ndarray:
     """True where the US and EU DST states differ (the weeks the EU-rule builder is late)."""
-    idx = pd.to_datetime(np.asarray(utc_epoch, np.int64), unit="s", utc=True)
-    us = np.array([bool(x.dst()) for x in idx.tz_convert(NY)])
-    eu = np.array([bool(x.dst()) for x in idx.tz_convert(ZoneInfo("Europe/Athens"))])
-    return us != eu
+    u = np.asarray(utc_epoch, np.int64)
+    return is_dst(u, NY) != is_dst(u, ZoneInfo("Europe/Athens"))

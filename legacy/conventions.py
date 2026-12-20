@@ -36,9 +36,13 @@ def L1_group_sums_tile(codes: np.ndarray, y: np.ndarray, K: list[int]):
 
 def L2_eu_rule_server_to_utc(server_wall_epoch: np.ndarray) -> np.ndarray:
     """Server wall interpreted as Europe/Athens-style EET/EEST (UTC+2 / UTC+3 on EU DST)."""
-    idx = pd.to_datetime(np.asarray(server_wall_epoch, np.int64), unit="s")
-    loc = idx.tz_localize(ZoneInfo("Europe/Athens"), ambiguous="NaT", nonexistent="shift_forward")
-    return (loc.tz_convert("UTC").asi8 // 10**9).astype(np.int64)
+    from madp_engine.tz import NAT_SECONDS, wall_to_utc
+    w = np.asarray(server_wall_epoch, np.int64)
+    utc, bad, after, gap = wall_to_utc(w, ZoneInfo("Europe/Athens"))
+    # pandas semantics reproduced: nonexistent -> shift_forward (first instant after the gap), ambiguous -> NaT
+    shifted = (w // 3600 + 1) * 3600 - after
+    utc = np.where(bad & gap, shifted, utc)
+    return np.where(bad & ~gap, NAT_SECONDS, utc).astype(np.int64)
 
 
 def L3_stop_fill_inert_delay(h_ask, l_bid, o_ask, o_bid, side, a, b, level, delay=0):

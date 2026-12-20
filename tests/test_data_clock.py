@@ -1,6 +1,10 @@
+from datetime import datetime
+
 import numpy as np
 import pandas as pd
 import pytest
+
+from madp_engine.tz import epoch_of, naive
 
 from legacy.conventions import L2_eu_rule_server_to_utc
 from madp_engine.bars import Bars, DataError, validate
@@ -13,14 +17,14 @@ from .helpers import mk
 
 
 def ep(s):
-    return int(pd.Timestamp(s).value // 10**9)
+    return epoch_of(datetime.fromisoformat(s))
 
 
 def test_tg_clock_is_ny_plus_7_all_year():
     # 09:30 NY cash open: server 16:30 both in winter and summer
     for day, utc_h in (("2024-01-16", 14), ("2024-07-16", 13), ("2024-03-12", 13), ("2024-10-29", 13)):
         u = tg_server_to_utc(np.array([ep(f"{day} 16:30")]))[0]
-        assert pd.Timestamp(u, unit="s").hour == utc_h and pd.Timestamp(u, unit="s").minute == 30
+        assert naive(u).hour == utc_h and naive(u).minute == 30
 
 
 def test_mismatch_weeks_eu_rule_is_60_minutes_late():
@@ -46,7 +50,7 @@ def test_0800_boundary_half_open():
     t = np.array([ep("2024-01-16 07:59"), ep("2024-01-16 08:00"), ep("2024-01-16 08:59"), ep("2024-01-16 09:00")])
     assert list(in_window(t, (8, 0), (9, 0))) == [False, True, True, False]
     ny = utc_to_ny_wall(np.array([ep("2024-01-16 13:00")]))
-    assert pd.Timestamp(ny[0], unit="s").hour == 8
+    assert naive(ny[0]).hour == 8
 
 
 def test_missing_bar_versus_flat_bar_and_weekend_stub():

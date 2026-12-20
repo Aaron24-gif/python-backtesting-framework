@@ -5,12 +5,18 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        deps: [pinned, latest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - run: pip install -r requirements.txt
+      - name: Install (pinned = versions the audit ran on; latest = forward-compatibility check)
+        run: |
+          if [ "${{ matrix.deps }}" = "pinned" ]; then pip install -r requirements-madp.txt; else pip install -r requirements.txt; fi
       # synthetic fixtures only; the suite never reads market data, caches or credentials
       - run: python -m pytest -q
       - run: python -m madp_engine.cli validate-synthetic

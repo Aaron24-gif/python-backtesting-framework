@@ -40,7 +40,7 @@ python -I replays/replay_tbd_rest.py <historical_root> <out_dir> [--synthetic]
 python -I replays/check_d6_patch.py  <historical_root>
 ```
 
-Run one replay at a time: the historical loaders hold a full instrument in memory.
+Pinned versions for replays: `requirements-madp.txt`. Run one replay at a time: the historical loaders hold a full instrument in memory.
 
 **Provenance note.** These are the frozen adapters, byte-identical to the private run copies except one line
 in `replay_geometry.py`: the engine import path now points at this repository root instead of a local
